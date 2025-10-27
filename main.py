@@ -43,7 +43,7 @@ system_prompt = (
 @st.cache_resource
 def initialize_rag_chain():
     """Initializes all RAG components: Environment, Embeddings, Pinecone, LLM, and Chain."""
-    # Removed st.toast - Streamlit elements should not be inside cached functions.
+    # Removed st.toast/st.success/st.error - Streamlit elements should not be inside cached functions.
 
     # Load Environment Variables
     load_dotenv()
@@ -57,7 +57,6 @@ def initialize_rag_chain():
     # 1. Initialize Embeddings
     with st.spinner("Initializing embeddings..."):
         embeddings = download_hugging_face_embeddings()
-    # Removed st.success
 
     # 2. Initialize Pinecone Client and Vector Store
     index_name = "medical-rag-chatbot" # Replace with your actual index name
@@ -69,7 +68,6 @@ def initialize_rag_chain():
             index = pc.Index(index_name)
             # Initialize LangChain Vector Store
             vectorstore = PineconeVectorStore(index=index, embedding=embeddings)
-        # Removed st.success
     except Exception as e:
         # Raise the exception to be caught by the outer try/except
         raise RuntimeError(f"Failed to initialize Pinecone. Check index name and API key. Error: {e}")
@@ -77,7 +75,6 @@ def initialize_rag_chain():
     # 3. Initialize Retriever
     with st.spinner("Creating Retriever..."):
         retriever = vectorstore.as_retriever(search_type="similarity", search_kwargs={"k": 3})
-    # Removed st.success
 
     # 4. Initialize LLM via NVIDIA endpoint
     nvidia_base_url = "https://integrate.api.nvidia.com/v1"
@@ -90,7 +87,6 @@ def initialize_rag_chain():
                 openai_api_base=nvidia_base_url,
                 temperature=0.7
             )
-        # Removed st.success
     except Exception as e:
         # Raise the exception to be caught by the outer try/except
         raise RuntimeError(f"Failed to initialize LLM via NVIDIA endpoint. Error: {e}")
@@ -107,7 +103,6 @@ def initialize_rag_chain():
 
         question_answer_chain = create_stuff_documents_chain(llm, prompt)
         rag_chain = create_retrieval_chain(retriever, question_answer_chain)
-    # Removed st.success
 
     return rag_chain
 
@@ -128,29 +123,45 @@ with st.status("Initializing RAG System. This may take a moment...", expanded=Tr
 
 st.set_page_config(page_title="Medical RAG Chatbot", layout="centered")
 
-# --- Custom CSS for Alignment ---
+# --- Custom CSS for Alignment and Fixed Disclaimer ---
 st.markdown("""
 <style>
-/* 1. Target the entire user message component */
-/* Use :has() to target the parent container ([data-testid="stChatMessage"]) that contains the user role. */
+/* Chat Message Alignment */
+/* Target user messages (role="user") and align the container to the right */
 [data-testid="stChatMessage"]:has([data-testid="chat-message-container"][role="user"]) {
-    /* Align the entire message bubble/content block to the right */
     justify-content: flex-end;
 }
-
-/* 2. Target the text content inside the user message bubble */
-/* Force the text content itself to be right-aligned */
+/* Force the text content inside the user message bubble to be right-aligned */
 [data-testid="stChatMessage"]:has([data-testid="chat-message-container"][role="user"]) [data-testid="stMarkdownContainer"] {
     text-align: right;
 }
-
-/* 3. Ensure the assistant message (default) stays left aligned (optional, as it's the default) */
+/* Ensure the assistant message (default) stays left aligned */
 [data-testid="stChatMessage"]:has([data-testid="chat-message-container"][role="assistant"]) {
     justify-content: flex-start;
 }
 /* Ensure the text content inside the assistant message bubble is left-aligned */
 [data-testid="stChatMessage"]:has([data-testid="chat-message-container"][role="assistant"]) [data-testid="stMarkdownContainer"] {
     text-align: left;
+}
+
+/* FIX: Fixed Footer Disclaimer */
+/* Target the last alert container on the page (which is the st.warning) and make it fixed */
+[data-testid="stAlert"]:last-child {
+    position: fixed;
+    bottom: 70px; /* Position it 70px from the bottom to sit right above the sticky chat input */
+    
+    /* Set width and center it */
+    max-width: 700px; /* Matches Streamlit's default centered layout max width */
+    width: 90%; /* Use 90% of the screen width for better responsiveness */
+    left: 50%;
+    transform: translateX(-50%);
+    
+    z-index: 1000;
+}
+
+/* Add padding to the main content area so the last message isn't hidden by the fixed elements */
+.main > div {
+    padding-bottom: 120px; /* Ensure content clears the sticky input + disclaimer */
 }
 </style>
 """, unsafe_allow_html=True)
@@ -173,8 +184,6 @@ for message in st.session_state.messages:
 def generate_response(prompt_text):
     """Invokes the RAG chain and yields chunks for streaming UI."""
     try:
-        # Streamlit doesn't natively stream LangChain `invoke`, so we use `invoke`
-        # but wrap the execution in a spinner and simulate typing for a better UX.
         with st.spinner("Searching and generating response..."):
             response = rag_chain.invoke({"input": prompt_text})
             answer = response.get("answer", "Sorry, I encountered an issue processing the answer.")
@@ -186,7 +195,7 @@ def generate_response(prompt_text):
         return "I am experiencing technical difficulties. Please check the logs."
 
 
-# Handle user input
+# Handle user input (The chat input remains in its sticky position)
 if prompt := st.chat_input("Ask a medical question..."):
     # 1. Add user message to chat history
     st.session_state.messages.append({"role": "user", "content": prompt})
@@ -203,3 +212,9 @@ if prompt := st.chat_input("Ask a medical question..."):
 
     # 4. Add assistant response to chat history
     st.session_state.messages.append({"role": "assistant", "content": response_text})
+    
+
+# --- WARNING MESSAGE / DISCLAIMER (Placed last in the main flow) ---
+# The fixed positioning is now handled entirely by the CSS targeting the :last-child stAlert element.
+
+# --- END WARNING MESSAGE ---

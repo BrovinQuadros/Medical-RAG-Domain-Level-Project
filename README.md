@@ -1,14 +1,14 @@
-# Medical RAG Chatbot System (NVIDIA API & Pinecone)
+# Medical RAG Chatbot System (NVIDIA API & Pinecone) 🎈
 
-This project implements a Retrieval-Augmented Generation (RAG) system for medical question-answering. It uses LangChain to connect a vector database (Pinecone) containing domain-specific documents with a powerful Large Language Model (LLM) hosted on the NVIDIA AI Endpoints.
+This project implements a Retrieval-Augmented Generation (RAG) system for medical question-answering. It uses **Streamlit** for the user interface and LangChain to connect a vector database (Pinecone) containing domain-specific documents with a powerful Large Language Model (LLM) hosted on the **NVIDIA AI Endpoints**.
 
 ## ⚙️ Tech Stack & Architecture
 
-* **Framework:** Python, Flask
+* **Framework:** Python, **Streamlit** 👈 (Corrected)
 * **Vector Database:** Pinecone (Serverless)
 * **LLM Provider:** NVIDIA AI Endpoints (via the `ChatOpenAI` wrapper or `ChatNVIDIA` class)
 * **Embeddings:** HuggingFace Sentence Transformers (`all-MiniLM-L6-v2`)
-* **Orchestration:** LangChain v0.x / v1.x (mixed environment for stability)
+* **Orchestration:** LangChain v1.x (Stable)
 
 ***
 
@@ -18,19 +18,16 @@ This guide assumes you have **Anaconda/Conda** installed for environment managem
 
 ### STEP 01: Environment Setup
 
-Since our stable setup relied on a specific version mix, we must use the dedicated environment name.
-
-1.  **Activate Environment:** Open your terminal and activate the environment where you ran the code:
-    ```bash
+1.  **Activate Environment:** Open your terminal and activate your environment:
+    
     conda activate medibot_nvidia
-    ```
+    
 
 ### STEP 02: Install Dependencies
 
-Since you successfully ran the project, your dependencies should be installed. If starting on a new machine, run:
-```bash
-pip install -r requirements.txt
+Ensure your project includes a **`requirements.txt`** file listing all necessary packages (including `streamlit`). Install them with:
 
+pip install -r requirements.txt
 
 STEP 03: Configure API Keys
 Create a file named .env in the root directory and add your credentials.
@@ -45,106 +42,46 @@ NVIDIA_API_KEY="nvapi-XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX"
 # Get this key from app.pinecone.io
 PINECONE_API_KEY="XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX"
 
-Since you successfully completed the entire project setup, implemented the RAG chain using the NVIDIA endpoint, and fixed all the environment issues, your README file should document the final, working architecture, and include the correct instructions (which now rely on the modern and stable practices we established).
+STEP 04: Process Data and Store Index
+Run the script to load PDFs from the ./data folder, generate embeddings, and upload them to your Pinecone index (e.g., medical-chatbot).
 
-Here is the recommended text content for your README.md. It uses the NVIDIA LLM and the compatible LangChain v1.x architecture.
-
-Markdown
-
-# Medical RAG Chatbot System (NVIDIA API & Pinecone)
-
-This project implements a Retrieval-Augmented Generation (RAG) system for medical question-answering. It uses LangChain to connect a vector database (Pinecone) containing domain-specific documents with a powerful Large Language Model (LLM) hosted on the NVIDIA AI Endpoints.
-
-## ⚙️ Tech Stack & Architecture
-
-* **Framework:** Python, Flask
-* **Vector Database:** Pinecone (Serverless)
-* **LLM Provider:** NVIDIA AI Endpoints (via the `ChatOpenAI` wrapper or `ChatNVIDIA` class)
-* **Embeddings:** HuggingFace Sentence Transformers (`all-MiniLM-L6-v2`)
-* **Orchestration:** LangChain v0.x / v1.x (mixed environment for stability)
-
-***
-
-## 🚀 Local Setup and Run Instructions
-
-This guide assumes you have **Anaconda/Conda** installed for environment management.
-
-### STEP 01: Environment Setup
-
-Since our stable setup relied on a specific version mix, we must use the dedicated environment name.
-
-1.  **Activate Environment:** Open your terminal and activate the environment where you ran the code:
-    ```bash
-    conda activate medibot_nvidia
-    ```
-
-### STEP 02: Install Dependencies
-
-Since you successfully ran the project, your dependencies should be installed. If starting on a new machine, run:
-```bash
-pip install -r requirements.txt
-
-## STEP 03: Configure API Keys
-Create a file named .env in the root directory and add your credentials.
-
-Note: The LLM uses the NVIDIA API, but the LangChain integration requires the key to be loaded as NVIDIA_API_KEY.
-
-
-# .env file
-
-# Get this key from the NVIDIA AI Catalog / NGC
-NVIDIA_API_KEY="nvapi-XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX"
-
-# Get this key from app.pinecone.io
-PINECONE_API_KEY="XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX"
-
-###STEP 04: Process Data and Store Index
-Run the script to load PDFs from the ./data folder, generate embeddings, and upload them to your Pinecone index (medical-chatbot).
 python store_index.py
-
 (Ensure your PDFs are inside the ./data directory before running.)
 
-###STEP 05: Run the Flask Application
-Start the web server:
-python app.py
-The application will start running on the local development server.
+STEP 05: Run the Streamlit Application 👈 (Corrected Title)
+Start the Streamlit application. Your main Streamlit file should be named something like app.py or main.py.
 
-###STEP 06: Access the Chatbot
-Open your web browser and navigate to the local address displayed in the terminal (usually port 5000 or 8080):
+streamlit run app.py
 
-http://localhost:5000
-(If you changed the port in app.py, use that port number instead.)
+STEP 06: Access the Chatbot 👈 (Corrected Port)
+Open your web browser and navigate to the local address displayed in the terminal (usually port 8501):
+
+http://localhost:8501
 
 
-☁️ AWS CICD Deployment (Outline)
-The following steps outline the general process for deploying this system using GitHub Actions and AWS services, which is the next stage of your project.
+☁️ Streamlit Community Cloud Deployment
+Deployment is simplified by using the Streamlit Community Cloud (share.streamlit.io).
 
-Login to AWS Console.
+GitHub Integration Your application must be pushed to a public GitHub repository. Ensure the repository contains:
 
-Create IAM User for Deployment: Grant access for EC2 (Virtual Machine) and ECR (Elastic Container Registry).
+The Streamlit app file (e.g., app.py or main.py).
 
-Policies: AmazonEC2ContainerRegistryFullAccess, AmazonEC2FullAccess.
+The requirements.txt file.
 
-Create ECR Repo: Create a repository to store your Docker image.
+The .env file (for local testing, but you'll use Secrets for deployment).
 
-Example URI: 315865595366.dkr.ecr.us-east-1.amazonaws.com/medicalbot
+Configure Secrets The Streamlit Cloud needs your API keys securely.
 
-Create EC2 Machine (Ubuntu): This will be the host for the application.
+Go to share.streamlit.io and click "New app."
 
-Install Docker in EC2: Install Docker and configure the ubuntu user to run Docker commands.
+After selecting your repository, click "Advanced settings."
 
-Configure EC2 as Self-Hosted Runner (for CI/CD): Set up the EC2 instance to run GitHub Actions jobs (Build, Push, Deploy).
+Add the following as Secrets (Key-Value pairs):
 
-Setup GitHub Secrets: Add necessary secrets to your GitHub repository for the CI/CD pipeline.
+NVIDIA_API_KEY = nvapi-XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
 
-AWS_ACCESS_KEY_ID
+PINECONE_API_KEY = XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
 
-AWS_SECRET_ACCESS_KEY
+Note: Your Streamlit app code must be configured to load secrets from the st.secrets object when deployed to the cloud, rather than from a local .env file.
 
-AWS_DEFAULT_REGION
-
-ECR_REPO
-
-PINECONE_API_KEY
-
-NVIDIA_API_KEY
+Deploy Click the "Deploy!" button. The Streamlit Cloud will handle environment creation, dependency installation, and running the app, making it publicly accessible via a dedicated URL.
