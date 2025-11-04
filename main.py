@@ -59,7 +59,7 @@ def initialize_rag_chain():
         embeddings = download_hugging_face_embeddings()
 
     # 2. Initialize Pinecone Client and Vector Store
-    index_name = "medical-rag-chatbot" # Replace with your actual index name
+    index_name = "medical-chatbot" # Replace with your actual index name
     try:
         with st.spinner(f"Connecting to Pinecone index '{index_name}'..."):
             # Initialize Pinecone Client (v3+)
@@ -214,7 +214,4 @@ if prompt := st.chat_input("Ask a medical question..."):
     st.session_state.messages.append({"role": "assistant", "content": response_text})
     
 
-# --- WARNING MESSAGE / DISCLAIMER (Placed last in the main flow) ---
-# The fixed positioning is now handled entirely by the CSS targeting the :last-child stAlert element.
 
-# --- END WARNING MESSAGE ---
